@@ -18,6 +18,8 @@ android-min-sdk = "23"
 okhttpCompile = "4.12.0"
 kotlinApi = "2.2"
 kotlinStdlib = "2.2.21"
+#   fragmentCompile — compileOnly, used only when the host app has AndroidX Fragment (screen names).
+fragmentCompile = "1.6.2"
 
 # Tests and the sample (never published).
 okhttpLatest = "5.5.1"
@@ -26,6 +28,7 @@ robolectric = "4.18.1"
 
 [libraries]
 okhttp-compile = { module = "com.squareup.okhttp3:okhttp", version.ref = "okhttpCompile" }
+androidx-fragment-compile = { module = "androidx.fragment:fragment", version.ref = "fragmentCompile" }
 okhttp-latest = { module = "com.squareup.okhttp3:okhttp", version.ref = "okhttpLatest" }
 junit = { module = "junit:junit", version.ref = "junit" }
 robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectric" }

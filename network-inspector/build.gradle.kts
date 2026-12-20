@@ -40,6 +40,8 @@ kotlin {
 dependencies {
     // The host app brings OkHttp. Compiled against 4.12 so it runs on OkHttp 4.x and 5.x.
     compileOnly(libs.okhttp.compile)
+    // Optional at runtime: screen names come from AndroidX Fragment callbacks only if the app has Fragment.
+    compileOnly(libs.androidx.fragment.compile)
 
     testImplementation(libs.okhttp.compile)
     testImplementation(libs.junit)
