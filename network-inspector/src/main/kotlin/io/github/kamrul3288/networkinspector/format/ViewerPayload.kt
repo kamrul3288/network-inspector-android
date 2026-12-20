@@ -15,6 +15,9 @@ internal object ViewerPayload {
     fun html(template: String, transaction: HttpTransaction, tab: String): String =
         template.replace(PLACEHOLDER, "window.NI_DATA = ${build(transaction, tab)};")
 
+    /** JavaScript that re-renders an already loaded page with the call's new state. */
+    fun update(transaction: HttpTransaction): String = "NI.update(${build(transaction, "overview")})"
+
     fun build(t: HttpTransaction, tab: String): String = obj(
         "tab" to jsString(tab),
         "method" to jsString(t.method),

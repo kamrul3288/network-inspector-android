@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ni_primary">#1F3A5F</color>
+    <color name="ni_primary_dark">#16294A</color>
+    <color name="ni_on_primary">#FFFFFF</color>
+    <color name="ni_background">#F3F5F9</color>
+    <color name="ni_surface">#FFFFFF</color>
+    <color name="ni_text">#1B2430</color>
+    <color name="ni_text_secondary">#66727F</color>
+    <color name="ni_divider">#E2E7EF</color>
+    <color name="ni_accent_text">#1F3A5F</color>
+    <color name="ni_status_success">#2E7D32</color>
+    <color name="ni_status_redirect">#1565C0</color>
+    <color name="ni_status_client_error">#EF6C00</color>
+    <color name="ni_status_error">#C62828</color>
+    <color name="ni_status_pending">#78909C</color>
+</resources>

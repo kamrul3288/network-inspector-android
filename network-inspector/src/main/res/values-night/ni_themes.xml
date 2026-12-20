@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="NiTheme" parent="android:Theme.Material.NoActionBar">
+        <item name="android:colorPrimary">@color/ni_primary</item>
+        <item name="android:colorPrimaryDark">@color/ni_primary_dark</item>
+        <item name="android:colorAccent">@color/ni_accent_text</item>
+        <item name="android:statusBarColor">@color/ni_primary_dark</item>
+        <item name="android:navigationBarColor">@color/ni_primary_dark</item>
+        <item name="android:windowBackground">@color/ni_background</item>
+        <item name="android:textColorPrimary">@color/ni_text</item>
+        <item name="android:textColorSecondary">@color/ni_text_secondary</item>
+    </style>
+
+    <style name="NiPopup" parent="android:ThemeOverlay.Material" />
+</resources>

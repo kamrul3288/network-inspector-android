@@ -7,7 +7,7 @@ import android.os.Bundle
 /**
  * Remembers which screen is in front, so each call can say where it was made: the most recently resumed
  * app Fragment (bottom sheets included) when the app uses AndroidX Fragment, otherwise the Activity.
- * Framework/library classes (androidx.*, com.google.*, the inspector itself) are ignored.
+ * Framework/library classes (androidx.*, com.google.*, the inspector's own screens) are ignored.
  */
 internal object ScreenTracker {
 
@@ -60,5 +60,5 @@ internal object ScreenTracker {
     private fun isTracked(className: String): Boolean =
         !className.startsWith("androidx.") &&
             !className.startsWith("com.google.") &&
-            !className.startsWith("io.github.kamrul3288.networkinspector.")
+            !className.startsWith("io.github.kamrul3288.networkinspector.ui.")
 }

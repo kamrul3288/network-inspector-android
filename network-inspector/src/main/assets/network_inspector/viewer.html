@@ -9,26 +9,41 @@
     --text: #1B2430; --muted: #66727F; --primary: #1F3A5F;
     --key: #8E24AA; --str: #2E7D32; --num: #1565C0; --bool: #E65100; --null: #90A4AE;
     --ok: #2E7D32; --redirect: #1565C0; --client: #EF6C00; --error: #C62828; --pending: #78909C;
+    --header: #FAFBFD; --chip: #EEF2F7; --warn-bg: #FFF3E0; --warn: #E65100; --error-bg: #FDECEA;
+    --tabs: #1F3A5F; --tab-text: rgba(255,255,255,.72);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #101418; --card: #171C22; --border: #2A313A; --divider: #232A32;
+      --text: #E4E8EE; --muted: #9AA5B1; --primary: #8FB4E8;
+      --key: #CE93D8; --str: #A5D6A7; --num: #90CAF9; --bool: #FFB74D; --null: #78909C;
+      --header: #1B2129; --chip: #252C35; --warn-bg: #3A2A14; --warn: #FFB74D; --error-bg: #3A1D1D; --error: #EF9A9A;
+      --tabs: #1B2A3F;
+    }
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; background: var(--bg); color: var(--text); }
-  body { padding: 12px; font: 14px/1.45 Roboto, "Noto Sans", "Noto Sans Bengali", sans-serif; -webkit-text-size-adjust: 100%; }
+  body { padding: 0 0 12px; font: 14px/1.45 Roboto, "Noto Sans", "Noto Sans Bengali", sans-serif; -webkit-text-size-adjust: 100%; }
   .mono, .json, pre { font-family: "Roboto Mono", "Droid Sans Mono", monospace; font-size: 12.5px; }
+  #tabs { position: sticky; top: 0; z-index: 1; display: flex; background: var(--tabs); margin-bottom: 12px; }
+  #tabs button { flex: 1; padding: 12px 0; border: 0; background: none; color: var(--tab-text); font: 600 13px Roboto, sans-serif; letter-spacing: .04em; text-transform: uppercase; border-bottom: 2px solid transparent; }
+  #tabs button.on { color: #fff; border-bottom-color: #fff; }
+  #root { padding: 0 12px; }
   .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 12px; overflow: hidden; }
-  .card > header { display: flex; align-items: center; gap: 8px; padding: 9px 12px; border-bottom: 1px solid var(--divider); background: #FAFBFD; }
+  .card > header { display: flex; align-items: center; gap: 8px; padding: 9px 12px; border-bottom: 1px solid var(--divider); background: var(--header); }
   .card > header .title { font-size: 11.5px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--primary); }
   .card > header .meta { flex: 1; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .card > .content { padding: 10px 12px; overflow-x: auto; }
-  button.btn { font: 600 11.5px Roboto, sans-serif; color: var(--primary); background: #fff; border: 1px solid var(--border); border-radius: 6px; padding: 4px 8px; }
+  button.btn { font: 600 11.5px Roboto, sans-serif; color: var(--primary); background: var(--card); border: 1px solid var(--border); border-radius: 6px; padding: 4px 8px; }
   .hero { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
   .badge { display: inline-block; padding: 3px 10px; border-radius: 999px; color: #fff; font-weight: 700; font-size: 13px; }
   .method { font-weight: 700; color: var(--primary); }
-  .chip { display: inline-block; padding: 2px 8px; border-radius: 999px; background: #EEF2F7; color: var(--muted); font-size: 12px; }
-  .chip.warn { background: #FFF3E0; color: #E65100; }
+  .chip { display: inline-block; padding: 2px 8px; border-radius: 999px; background: var(--chip); color: var(--muted); font-size: 12px; }
+  .chip.warn { background: var(--warn-bg); color: var(--warn); }
   .url { word-break: break-all; color: var(--text); }
   .url .host { color: var(--primary); font-weight: 600; }
   .url .query { color: var(--muted); }
-  .errorbox { margin-top: 8px; padding: 8px 10px; border-radius: 8px; background: #FDECEA; color: var(--error); word-break: break-word; }
+  .errorbox { margin-top: 8px; padding: 8px 10px; border-radius: 8px; background: var(--error-bg); color: var(--error); word-break: break-word; }
   table.kv { width: 100%; border-collapse: collapse; }
   table.kv td { padding: 6px 0; vertical-align: top; border-bottom: 1px solid var(--divider); }
   table.kv tr:last-child td { border-bottom: none; }
@@ -37,7 +52,7 @@
   .empty, .note { color: var(--muted); font-style: italic; }
   pre { margin: 0; white-space: pre-wrap; word-break: break-word; }
   /* JSON tree */
-  .json ul { list-style: none; margin: 0; padding-left: 16px; border-left: 1px dashed #DCE2EA; margin-left: 5px; }
+  .json ul { list-style: none; margin: 0; padding-left: 16px; border-left: 1px dashed var(--border); margin-left: 5px; }
   .json > ul { padding-left: 0; border-left: none; margin-left: 0; }
   .json li { white-space: pre-wrap; word-break: break-word; padding: 1px 0; }
   .json .toggle { display: inline-block; width: 14px; margin-left: -14px; color: var(--muted); }
@@ -48,12 +63,13 @@
   .json .jn { color: var(--num); }
   .json .jb { color: var(--bool); font-weight: 600; }
   .json .jz { color: var(--null); font-style: italic; }
-  .json .p { color: #607080; }
-  .json .summary { color: var(--muted); background: #EEF2F7; border-radius: 4px; padding: 0 4px; margin: 0 2px; }
+  .json .p { color: var(--muted); }
+  .json .summary { color: var(--muted); background: var(--chip); border-radius: 4px; padding: 0 4px; margin: 0 2px; }
   .json .click { cursor: pointer; }
 </style>
 </head>
 <body>
+<nav id="tabs"><button data-tab="overview">Overview</button><button data-tab="request">Request</button><button data-tab="response">Response</button></nav>
 <div id="root"></div>
 <script>/*__DATA__*/</script>
 <script>
@@ -298,15 +314,29 @@
     bodyCard(D.response.body);
   }
 
-  window.NI = {
-    show: function (tab) {
-      root.innerHTML = '';
-      allNodes = [];
-      ({ overview: overview, request: request, response: response }[tab] || overview)();
-      window.scrollTo(0, 0);
+  var current = D.tab || 'overview';
+  var tabButtons = document.querySelectorAll('#tabs button');
+
+  function render() {
+    root.innerHTML = '';
+    allNodes = [];
+    ({ overview: overview, request: request, response: response }[current] || overview)();
+    for (var i = 0; i < tabButtons.length; i++) {
+      tabButtons[i].className = tabButtons[i].getAttribute('data-tab') === current ? 'on' : '';
     }
+  }
+
+  for (var i = 0; i < tabButtons.length; i++) {
+    tabButtons[i].onclick = function () { window.NI.show(this.getAttribute('data-tab')); };
+  }
+
+  window.NI = {
+    // Switch tab: back to the top.
+    show: function (tab) { current = tab; render(); window.scrollTo(0, 0); },
+    // The call changed (e.g. its response arrived): re-render the open tab where the reader is.
+    update: function (data) { var y = window.scrollY; D = data; render(); window.scrollTo(0, y); }
   };
-  window.NI.show(D.tab);
+  render();
 })();
 </script>
 </body>

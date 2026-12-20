@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/ni_action_share"
+        android:icon="@drawable/ni_ic_share"
+        android:showAsAction="ifRoom"
+        android:title="@string/ni_share" />
+    <item
+        android:id="@+id/ni_action_copy_curl"
+        android:showAsAction="never"
+        android:title="@string/ni_copy_curl" />
+    <item
+        android:id="@+id/ni_action_copy_curl_redacted"
+        android:showAsAction="never"
+        android:title="@string/ni_copy_curl_redacted" />
+    <item
+        android:id="@+id/ni_action_copy_response"
+        android:showAsAction="never"
+        android:title="@string/ni_copy_response" />
+</menu>

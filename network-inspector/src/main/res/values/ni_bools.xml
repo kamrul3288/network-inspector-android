@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Host apps can override these in their own res/values to turn the extras off. -->
+<resources>
+    <bool name="ni_show_notification">true</bool>
+    <bool name="ni_show_shortcut">true</bool>
+</resources>

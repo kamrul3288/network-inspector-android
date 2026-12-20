@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/ni_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/ni_primary_dark"
+    tools:ignore="Overdraw"
+    android:orientation="vertical">
+
+    <Toolbar
+        android:id="@+id/ni_toolbar"
+        style="@style/NiToolbar"
+        android:theme="@android:style/ThemeOverlay.Material.Dark.ActionBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:title="@string/ni_title" />
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/ni_background">
+
+        <ListView
+            android:id="@+id/ni_list"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:divider="@color/ni_divider"
+            android:dividerHeight="1px" />
+
+        <TextView
+            android:id="@+id/ni_empty"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:gravity="center"
+            android:padding="32dp"
+            android:text="@string/ni_empty"
+            android:textColor="@color/ni_text_secondary"
+            android:visibility="gone" />
+    </FrameLayout>
+</LinearLayout>

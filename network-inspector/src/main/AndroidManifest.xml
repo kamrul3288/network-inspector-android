@@ -1,2 +1,32 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest />
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <application>
+
+        <!-- Own task per host app (affinity uses its applicationId), so the app's back stack is untouched. -->
+        <activity
+            android:name=".ui.TransactionListActivity"
+            android:exported="false"
+            android:label="@string/ni_title"
+            android:launchMode="singleTask"
+            android:taskAffinity="${applicationId}.networkinspector"
+            android:theme="@style/NiTheme" />
+
+        <activity
+            android:name=".ui.TransactionDetailActivity"
+            android:exported="false"
+            android:label="@string/ni_title"
+            android:taskAffinity="${applicationId}.networkinspector"
+            android:theme="@style/NiTheme" />
+
+        <!-- Starts screen tracking and the launcher shortcut with the process: hosts write no setup code. -->
+        <provider
+            android:name=".tracking.InspectorInitProvider"
+            android:authorities="${applicationId}.networkinspector.init"
+            android:exported="false" />
+
+    </application>
+
+</manifest>

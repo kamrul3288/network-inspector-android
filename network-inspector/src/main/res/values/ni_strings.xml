@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ni_title">Network Inspector</string>
+    <string name="ni_shortcut_short">Network</string>
+    <plurals name="ni_calls_summary">
+        <item quantity="one">%1$d call · %2$d failed</item>
+        <item quantity="other">%1$d calls · %2$d failed</item>
+    </plurals>
+    <string name="ni_notification_channel">Network Inspector</string>
+    <string name="ni_empty">No network calls yet.\nUse the app — every call shows up here.\nThe list is cleared on every app start.</string>
+    <string name="ni_empty_filtered">No call matches the filter.</string>
+    <string name="ni_search">Search</string>
+    <string name="ni_search_hint">Path, host, status, method, screen</string>
+    <string name="ni_failed_only">Failed only</string>
+    <string name="ni_clear">Clear</string>
+    <string name="ni_clear_confirm">Delete every recorded call?</string>
+    <string name="ni_copy_curl">Copy as cURL</string>
+    <string name="ni_copy_curl_redacted">Copy as cURL (redacted)</string>
+    <string name="ni_copy_response">Copy response body</string>
+    <string name="ni_share">Share (redacted)</string>
+    <string name="ni_copied">Copied</string>
+    <string name="ni_missing">This call is no longer recorded (cleared, or from an earlier app session).</string>
+</resources>

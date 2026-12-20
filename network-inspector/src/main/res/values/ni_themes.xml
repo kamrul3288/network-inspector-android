@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Framework themes only: the library depends on no AppCompat/Material. -->
+    <style name="NiTheme" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:colorPrimary">@color/ni_primary</item>
+        <item name="android:colorPrimaryDark">@color/ni_primary_dark</item>
+        <item name="android:colorAccent">@color/ni_primary</item>
+        <item name="android:statusBarColor">@color/ni_primary_dark</item>
+        <item name="android:navigationBarColor">@color/ni_primary_dark</item>
+        <item name="android:windowBackground">@color/ni_background</item>
+        <item name="android:textColorPrimary">@color/ni_text</item>
+        <item name="android:textColorSecondary">@color/ni_text_secondary</item>
+    </style>
+
+    <!-- Overflow menu and SearchView suggestions: readable on any toolbar colour. -->
+    <style name="NiPopup" parent="android:ThemeOverlay.Material.Light" />
+
+    <style name="NiToolbar" parent="android:Widget.Material.Toolbar">
+        <item name="android:background">@color/ni_primary</item>
+        <item name="android:titleTextColor">@color/ni_on_primary</item>
+        <item name="android:subtitleTextColor">@color/ni_on_primary</item>
+        <item name="android:minHeight">?android:attr/actionBarSize</item>
+        <item name="android:popupTheme">@style/NiPopup</item>
+    </style>
+</resources>

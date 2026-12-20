@@ -1,7 +1,7 @@
 [versions]
 # Toolchain: always the latest — it only builds this repository.
-agp = "9.3.1"
-kotlin = "2.4.10"
+agp = "9.5.3"
+kotlin = "2.5.0"
 mavenPublish = "0.37.0"
 
 # SDK levels. compileSdk/targetSdk only affect this build and the sample; minSdk is a floor for every
@@ -16,8 +16,8 @@ android-min-sdk = "23"
 #   kotlinApi      — languageVersion/apiVersion of the published metadata.
 #   kotlinStdlib   — the stdlib version the AAR declares (coreLibrariesVersion).
 okhttpCompile = "4.12.0"
-kotlinApi = "2.2"
-kotlinStdlib = "2.2.21"
+kotlinApi = "2.3"
+kotlinStdlib = "2.3.21"
 #   fragmentCompile — compileOnly, used only when the host app has AndroidX Fragment (screen names).
 fragmentCompile = "1.6.2"
 

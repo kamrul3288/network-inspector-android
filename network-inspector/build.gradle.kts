@@ -23,6 +23,12 @@ android {
     testOptions {
         unitTests.isIncludeAndroidResources = true
     }
+
+    lint {
+        abortOnError = true
+        // OkHttp 4.12, Fragment 1.6.2 and the Kotlin floors are deliberate compatibility floors, not stale.
+        disable += setOf("GradleDependency", "NewerVersionAvailable", "SimilarGradleDependency")
+    }
 }
 
 kotlin {
