@@ -50,6 +50,18 @@ dependencies {
     compileOnly(libs.androidx.fragment.compile)
 
     testImplementation(libs.okhttp.compile)
+    testImplementation(libs.mockwebserver)
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)
+}
+
+// Unit tests run against OkHttp 4.12 by default; CI repeats them with -PokhttpTestVersion=<5.x> to prove the
+// same bytecode works on OkHttp 5.
+providers.gradleProperty("okhttpTestVersion").orNull?.let { okhttpVersion ->
+    configurations.matching { it.name.endsWith("UnitTestRuntimeClasspath") || it.name.endsWith("UnitTestCompileClasspath") }
+        .configureEach {
+            resolutionStrategy.eachDependency {
+                if (requested.group == "com.squareup.okhttp3") useVersion(okhttpVersion)
+            }
+        }
 }
