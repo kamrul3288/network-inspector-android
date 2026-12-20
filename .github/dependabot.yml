@@ -1,0 +1,8 @@
+# GitHub Actions only: Gradle versions include deliberate compatibility floors (see CONTRIBUTING.md) that a bot
+# must not raise.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly

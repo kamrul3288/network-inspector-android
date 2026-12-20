@@ -1,0 +1,188 @@
+# Network Inspector for Android
+
+See every HTTP call your app makes, on the device: a searchable list, full request and response headers,
+bodies as a collapsible, colour-coded JSON tree, "Copy as cURL", and a redacted report to share with your
+backend team.
+
+- **One line to add**: an OkHttp `Interceptor`. Works with Retrofit, Ktor (OkHttp engine), Coil, or plain OkHttp.
+- **Nothing to set up**: no `Application` code; the screens, notification and launcher shortcut come with it.
+- **Starts clean**: calls live in the inspector's own small database, deleted on every cold start.
+- **Stays out of your build**: no AndroidX, Room, Material or coroutines dependency — only the Kotlin stdlib.
+- **Out of your release**: a `network-inspector-no-op` artifact with the same API for the builds you ship.
+
+| | |
+|---|---|
+| Artifacts | `io.github.kamrul3288:network-inspector` · `io.github.kamrul3288:network-inspector-no-op` |
+| Android | minSdk 23 |
+| OkHttp | 4.12+ and 5.x (your app's own OkHttp is used) |
+| Kotlin (if your app uses Kotlin) | 2.2 or newer. Java apps work too. |
+
+> **It records secrets.** Auth headers, tokens and full bodies are stored on the device in plain text.
+> Add the real artifact only to debug/dev builds, and use `network-inspector-no-op` for everything you ship.
+
+## What you get
+
+- **List** — method, path, status colour, duration, size, host, and the screen (Fragment or Activity) that made
+  the call. Search by path, host, status, method or screen; "Failed only" filter; Clear.
+- **Detail** — Overview / Request / Response tabs: URL with query parameters, headers as a table, bodies as a
+  JSON tree (tap to fold, Expand all / Collapse all), form bodies as a table, binary and multipart bodies
+  described instead of stored. Dark mode.
+- **Share** — "Copy as cURL" to replay a call, "Copy as cURL (redacted)" and "Share (redacted)" with
+  credentials masked, "Copy response body".
+- **Token refresh visibility** — a call OkHttp retried after a `401` shows the code it followed up on.
+- **Opening it** — long-press your app's launcher icon → *Network Inspector*, tap the silent summary
+  notification, or call `NetworkInspector.open(context)` from your own debug menu.
+
+## Install
+
+Add `mavenCentral()` to your repositories (most projects already have it), then pick the setup that matches
+your app. Replace `<version>` with the latest release.
+
+### 1. App with build flavors (e.g. `dev` / `prod`)
+
+The inspector exists only in the flavor you test with; the other flavor has nothing.
+
+```kotlin
+// app/build.gradle.kts
+dependencies {
+    "devImplementation"("io.github.kamrul3288:network-inspector:<version>")
+}
+```
+
+Put the code that adds the interceptor in that flavor's source set (`app/src/dev/...`), for example a Hilt
+module that contributes it to a set your network module reads:
+
+```kotlin
+// core/network: declare a (possibly empty) set and add its interceptors last
+@Qualifier annotation class DebugInterceptor
+
+@Module @InstallIn(SingletonComponent::class)
+interface DebugInterceptorsModule {
+    @Multibinds @DebugInterceptor fun debugInterceptors(): Set<Interceptor>
+}
+
+// ...in your OkHttpClient provider:
+debugInterceptors.forEach { builder.addInterceptor(it) }
+
+// app/src/dev/kotlin/.../DevToolsModule.kt — exists only in the dev flavor
+@Module @InstallIn(SingletonComponent::class)
+object DevToolsModule {
+    @Provides @IntoSet @DebugInterceptor
+    fun networkInspector(@ApplicationContext context: Context): Interceptor = NetworkInspector.interceptor(context)
+}
+```
+
+### 2. App without flavors (single- or multi-module)
+
+Use the real artifact in debug and the no-op in release, in the module that builds your `OkHttpClient`:
+
+```kotlin
+dependencies {
+    debugImplementation("io.github.kamrul3288:network-inspector:<version>")
+    releaseImplementation("io.github.kamrul3288:network-inspector-no-op:<version>")
+}
+```
+
+```kotlin
+val client = OkHttpClient.Builder()
+    .addInterceptor(authInterceptor)
+    .addInterceptor(NetworkInspector.interceptor(context)) // last: sees the final headers
+    .build()
+```
+
+In a multi-module app this goes in the module that owns the client (e.g. `:core:network`); library modules
+have `debug`/`release` build types too. Custom build types (say `qa`) need their own line —
+`"qaImplementation"(...)` — or `matchingFallbacks`.
+
+### Koin, manual DI, Compose
+
+It is a plain `Interceptor`, so it fits any DI. Koin: `single { OkHttpClient.Builder().addInterceptor(NetworkInspector.interceptor(androidContext())).build() }`.
+The inspector's screens are their own Activities, so it works the same in Compose and View apps.
+
+### Ktor
+
+```kotlin
+HttpClient(OkHttp) {
+    engine { addInterceptor(NetworkInspector.interceptor(context)) }
+}
+```
+
+Only OkHttp is supported: calls made through `HttpURLConnection` or other Ktor engines are not recorded.
+
+### Java
+
+```java
+OkHttpClient client = new OkHttpClient.Builder()
+        .addInterceptor(NetworkInspector.interceptor(context))
+        .build();
+```
+
+## Configure
+
+```kotlin
+val config = InspectorConfig.Builder()
+    .maxBodyBytes(512 * 1024)        // stored per body; default 256 KB
+    .maxTransactions(1_000)          // kept per session; default 500
+    .redactHeaders("X-Session-Id")   // added to Authorization, Cookie, Set-Cookie, X-Api-Key, …
+    .redactBodyKeys("pin")           // JSON/form fields whose name contains it; adds to password, token, secret
+    .build()
+
+NetworkInspector.interceptor(context, config)
+```
+
+There is one inspector per process; the configuration of the most recently created interceptor applies.
+Redaction affects what leaves the device (Share, redacted cURL); the screens always show everything.
+
+**Turn off the extras** by overriding resources in your app (e.g. `src/debug/res/values/bools.xml`):
+
+```xml
+<resources>
+    <bool name="ni_show_notification">false</bool>
+    <bool name="ni_show_shortcut">false</bool>
+</resources>
+```
+
+The notification needs your app's notification permission (Android 13+); without it, it is silently skipped.
+
+## How it behaves
+
+- Calls are written by the interceptor on OkHttp's threads; the screens read on a background thread.
+- A call appears as soon as it starts ("…") and updates when the response or failure arrives. Timeouts and
+  offline errors are recorded, and the original exception still reaches your code.
+- Response bodies are read with `peekBody`, so your code still receives the full body.
+- Bodies larger than `maxBodyBytes` are stored truncated; images, other binary bodies and multipart uploads are
+  described (type and size), not stored.
+- The database file is deleted the first time the inspector opens it in a new process, i.e. on every cold
+  start. The inspector's screens run in their own task and never touch your back stack.
+- In a non-debuggable build the inspector logs a warning once: that is your reminder to use the no-op there.
+
+## Compatibility policy
+
+Everything this library pushes onto your app is kept as low as possible, and raising any of it is a
+deliberate change called out in the [changelog](CHANGELOG.md): minSdk (23), the published Kotlin
+language/API level (2.3, readable by Kotlin 2.2+), the Kotlin stdlib it declares (2.3.21) and the OkHttp API it
+compiles against (4.12). The library itself is built with the latest toolchain. The public API is checked on
+every change (`./gradlew apiCheck`); `network-inspector` and `network-inspector-no-op` always expose the same API.
+
+## Contributing
+
+Issues and pull requests are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md). Security reports:
+[SECURITY.md](SECURITY.md).
+
+## License
+
+```
+Copyright 2026 Kamrul Hasan
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+```

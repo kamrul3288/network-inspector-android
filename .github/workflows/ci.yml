@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        okhttp: ["4.12.0", "5.5.1"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Lint, API check, unit tests (OkHttp ${{ matrix.okhttp }})
+        run: ./gradlew check -PokhttpTestVersion=${{ matrix.okhttp }}
+      - name: Sample builds (debug, release with no-op, shrunk QA with the real inspector)
+        if: matrix.okhttp == '4.12.0'
+        run: ./gradlew :sample:assembleDebug :sample:assembleRelease :sample:assembleQa

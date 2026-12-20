@@ -3,6 +3,7 @@ import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
 
 plugins {
     alias(libs.plugins.android.library)
+    alias(libs.plugins.maven.publish)
 }
 
 android {
@@ -36,4 +37,11 @@ dependencies {
     // The host app brings OkHttp. Compiled against 4.12 so it runs on OkHttp 4.x and 5.x.
     compileOnly(libs.okhttp.compile)
 
+}
+
+// Coordinates come from gradle.properties (GROUP, VERSION_NAME, POM_*). Publishing needs mavenCentralUsername /
+// mavenCentralPassword (Central Portal user token) and the signing key — see RELEASING.md. Never commit them.
+mavenPublishing {
+    publishToMavenCentral()
+    signAllPublications()
 }

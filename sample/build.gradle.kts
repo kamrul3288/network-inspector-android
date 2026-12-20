@@ -20,6 +20,13 @@ android {
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
             signingConfig = signingConfigs.getByName("debug")
         }
+        // A shrunk, non-debuggable build that still carries the real inspector — like a "dev release"/QA
+        // build. Proves the library works under R8 full mode.
+        create("qa") {
+            initWith(getByName("release"))
+            matchingFallbacks += "release"
+            applicationIdSuffix = ".qa"
+        }
     }
 
     compileOptions {
@@ -32,6 +39,7 @@ dependencies {
     // How a single-module app without flavors wires it: the real inspector in debug, the no-op in release.
     debugImplementation(project(":network-inspector"))
     releaseImplementation(project(":network-inspector-no-op"))
+    "qaImplementation"(project(":network-inspector"))
 
     implementation(libs.okhttp.latest)
 }

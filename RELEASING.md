@@ -1,0 +1,28 @@
+# Releasing
+
+Artifacts go to Maven Central through the Sonatype Central Portal, using
+[gradle-maven-publish-plugin](https://github.com/vanniktech/gradle-maven-publish-plugin).
+
+## One-time setup (maintainer)
+
+1. Sign in to <https://central.sonatype.com> with GitHub; the namespace `io.github.kamrul3288` must be verified.
+2. Generate a **user token** (Account → Generate User Token).
+3. Have a GPG key whose public key is on a keyserver (e.g. `keyserver.ubuntu.com`).
+4. Local publishing reads these Gradle properties from `~/.gradle/gradle.properties` (never from this repo):
+   `mavenCentralUsername`, `mavenCentralPassword` (the token), and either `signing.keyId`, `signing.password`,
+   `signing.secretKeyRingFile`, or `signingInMemoryKey`, `signingInMemoryKeyId`, `signingInMemoryKeyPassword`.
+5. For the release workflow, add these GitHub repository secrets:
+   `MAVEN_CENTRAL_USERNAME`, `MAVEN_CENTRAL_PASSWORD`, `SIGNING_KEY` (ASCII-armored private key),
+   `SIGNING_KEY_ID`, `SIGNING_KEY_PASSWORD`.
+
+## Each release
+
+1. Set `VERSION_NAME` in `gradle.properties` (no `-SNAPSHOT`) and move the *Unreleased* notes in
+   `CHANGELOG.md` under the new version.
+2. `./gradlew check` and `./gradlew :network-inspector:testDebugUnitTest -PokhttpTestVersion=5.5.1`.
+3. Commit, then tag and push: `git tag v<version> && git push origin v<version>`.
+4. The *Release* workflow verifies the tag matches `VERSION_NAME`, runs the checks and publishes both
+   artifacts. Maven Central releases are permanent — a published version can never be changed or removed.
+5. Bump `VERSION_NAME` to the next `-SNAPSHOT`.
+
+Manual alternative to step 3–4: `./gradlew publishAndReleaseToMavenCentral --no-configuration-cache`.

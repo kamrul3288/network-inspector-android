@@ -3,6 +3,7 @@ import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
 
 plugins {
     alias(libs.plugins.android.library)
+    alias(libs.plugins.maven.publish)
 }
 
 android {
@@ -64,4 +65,11 @@ providers.gradleProperty("okhttpTestVersion").orNull?.let { okhttpVersion ->
                 if (requested.group == "com.squareup.okhttp3") useVersion(okhttpVersion)
             }
         }
+}
+
+// Coordinates come from gradle.properties (GROUP, VERSION_NAME, POM_*). Publishing needs mavenCentralUsername /
+// mavenCentralPassword (Central Portal user token) and the signing key — see RELEASING.md. Never commit them.
+mavenPublishing {
+    publishToMavenCentral()
+    signAllPublications()
 }
