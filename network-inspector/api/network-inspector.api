@@ -1,0 +1,28 @@
+public final class io.github.kamrul3288.networkinspector.InspectorConfig {
+  public static final io.github.kamrul3288.networkinspector.InspectorConfig$Companion Companion;
+  public static final io.github.kamrul3288.networkinspector.InspectorConfig DEFAULT;
+  public final long getMaxBodyBytes();
+  public final int getMaxTransactions();
+  public final java.util.Set<java.lang.String> getRedactedHeaders();
+  public final java.util.Set<java.lang.String> getRedactedBodyKeys();
+  public io.github.kamrul3288.networkinspector.InspectorConfig(io.github.kamrul3288.networkinspector.InspectorConfig$Builder, kotlin.jvm.internal.DefaultConstructorMarker);
+}
+public final class io.github.kamrul3288.networkinspector.InspectorConfig$Builder {
+  public io.github.kamrul3288.networkinspector.InspectorConfig$Builder();
+  public final io.github.kamrul3288.networkinspector.InspectorConfig$Builder maxBodyBytes(long);
+  public final io.github.kamrul3288.networkinspector.InspectorConfig$Builder maxTransactions(int);
+  public final io.github.kamrul3288.networkinspector.InspectorConfig$Builder redactHeaders(java.lang.String...);
+  public final io.github.kamrul3288.networkinspector.InspectorConfig$Builder redactBodyKeys(java.lang.String...);
+  public final io.github.kamrul3288.networkinspector.InspectorConfig$Builder clearRedactions();
+  public final io.github.kamrul3288.networkinspector.InspectorConfig build();
+}
+public final class io.github.kamrul3288.networkinspector.InspectorConfig$Companion {
+  public io.github.kamrul3288.networkinspector.InspectorConfig$Companion(kotlin.jvm.internal.DefaultConstructorMarker);
+}
+public final class io.github.kamrul3288.networkinspector.NetworkInspector {
+  public static final io.github.kamrul3288.networkinspector.NetworkInspector INSTANCE;
+  public static final okhttp3.Interceptor interceptor(android.content.Context, io.github.kamrul3288.networkinspector.InspectorConfig);
+  public static okhttp3.Interceptor interceptor$default(android.content.Context, io.github.kamrul3288.networkinspector.InspectorConfig, int, java.lang.Object);
+  public static final void open(android.content.Context);
+  public static final okhttp3.Interceptor interceptor(android.content.Context);
+}

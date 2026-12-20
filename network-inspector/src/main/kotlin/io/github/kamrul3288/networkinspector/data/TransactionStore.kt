@@ -81,6 +81,9 @@ internal class TransactionStore(private val context: Context) {
         )
     }
 
+    /** Tests only: the real store lives as long as the process. */
+    fun close() = database.close()
+
     private fun changed() = listeners.forEach { runCatching(it) }
 
     private fun longForQuery(sql: String): Long =

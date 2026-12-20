@@ -3,6 +3,7 @@ package io.github.kamrul3288.networkinspector
 import android.app.Application
 import io.github.kamrul3288.networkinspector.data.HttpTransaction
 import io.github.kamrul3288.networkinspector.data.TransactionStore
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -16,6 +17,13 @@ import org.robolectric.annotation.Config
 class TransactionStoreTest {
 
     private val context: Application = RuntimeEnvironment.getApplication()
+    private val stores = mutableListOf<TransactionStore>()
+
+    private fun TransactionStore(context: Application) =
+        io.github.kamrul3288.networkinspector.data.TransactionStore(context).also { stores += it }
+
+    @After
+    fun closeStores() = stores.forEach { it.close() }
 
     private fun call(path: String, code: Int? = 200, error: String? = null) = HttpTransaction(
         requestTime = 1_000,
