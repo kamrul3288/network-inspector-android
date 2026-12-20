@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root {
+    --bg: #F3F5F9; --card: #FFFFFF; --border: #E2E7EF; --divider: #EEF1F5;
+    --text: #1B2430; --muted: #66727F; --primary: #1F3A5F;
+    --key: #8E24AA; --str: #2E7D32; --num: #1565C0; --bool: #E65100; --null: #90A4AE;
+    --ok: #2E7D32; --redirect: #1565C0; --client: #EF6C00; --error: #C62828; --pending: #78909C;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); }
+  body { padding: 12px; font: 14px/1.45 Roboto, "Noto Sans", "Noto Sans Bengali", sans-serif; -webkit-text-size-adjust: 100%; }
+  .mono, .json, pre { font-family: "Roboto Mono", "Droid Sans Mono", monospace; font-size: 12.5px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 12px; overflow: hidden; }
+  .card > header { display: flex; align-items: center; gap: 8px; padding: 9px 12px; border-bottom: 1px solid var(--divider); background: #FAFBFD; }
+  .card > header .title { font-size: 11.5px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--primary); }
+  .card > header .meta { flex: 1; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .card > .content { padding: 10px 12px; overflow-x: auto; }
+  button.btn { font: 600 11.5px Roboto, sans-serif; color: var(--primary); background: #fff; border: 1px solid var(--border); border-radius: 6px; padding: 4px 8px; }
+  .hero { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+  .badge { display: inline-block; padding: 3px 10px; border-radius: 999px; color: #fff; font-weight: 700; font-size: 13px; }
+  .method { font-weight: 700; color: var(--primary); }
+  .chip { display: inline-block; padding: 2px 8px; border-radius: 999px; background: #EEF2F7; color: var(--muted); font-size: 12px; }
+  .chip.warn { background: #FFF3E0; color: #E65100; }
+  .url { word-break: break-all; color: var(--text); }
+  .url .host { color: var(--primary); font-weight: 600; }
+  .url .query { color: var(--muted); }
+  .errorbox { margin-top: 8px; padding: 8px 10px; border-radius: 8px; background: #FDECEA; color: var(--error); word-break: break-word; }
+  table.kv { width: 100%; border-collapse: collapse; }
+  table.kv td { padding: 6px 0; vertical-align: top; border-bottom: 1px solid var(--divider); }
+  table.kv tr:last-child td { border-bottom: none; }
+  table.kv td.key { width: 34%; padding-right: 12px; color: var(--muted); word-break: break-word; }
+  table.kv td.val { word-break: break-all; }
+  .empty, .note { color: var(--muted); font-style: italic; }
+  pre { margin: 0; white-space: pre-wrap; word-break: break-word; }
+  /* JSON tree */
+  .json ul { list-style: none; margin: 0; padding-left: 16px; border-left: 1px dashed #DCE2EA; margin-left: 5px; }
+  .json > ul { padding-left: 0; border-left: none; margin-left: 0; }
+  .json li { white-space: pre-wrap; word-break: break-word; padding: 1px 0; }
+  .json .toggle { display: inline-block; width: 14px; margin-left: -14px; color: var(--muted); }
+  .json > ul > li { padding-left: 14px; }
+  .json .jk { color: var(--key); }
+  .json .ji { color: var(--muted); }
+  .json .js { color: var(--str); }
+  .json .jn { color: var(--num); }
+  .json .jb { color: var(--bool); font-weight: 600; }
+  .json .jz { color: var(--null); font-style: italic; }
+  .json .p { color: #607080; }
+  .json .summary { color: var(--muted); background: #EEF2F7; border-radius: 4px; padding: 0 4px; margin: 0 2px; }
+  .json .click { cursor: pointer; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>/*__DATA__*/</script>
+<script>
+(function () {
+  var D = window.NI_DATA;
+  var root = document.getElementById('root');
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined && text !== null) e.textContent = text;
+    return e;
+  }
+
+  function card(title, meta) {
+    var section = el('section', 'card');
+    var header = el('header');
+    header.appendChild(el('span', 'title', title));
+    header.appendChild(el('span', 'meta', meta || ''));
+    section.appendChild(header);
+    var content = el('div', 'content');
+    section.appendChild(content);
+    root.appendChild(section);
+    return { content: content, header: header };
+  }
+
+  function kv(rows, monoValues) {
+    var table = el('table', 'kv');
+    rows.forEach(function (r) {
+      var tr = el('tr');
+      tr.appendChild(el('td', 'key', r[0]));
+      tr.appendChild(el('td', 'val' + (monoValues ? ' mono' : ''), r[1]));
+      table.appendChild(tr);
+    });
+    return table;
+  }
+
+  function statusColor(code, error, pending) {
+    if (error) return 'var(--error)';
+    if (pending || code === null) return 'var(--pending)';
+    if (code >= 500) return 'var(--error)';
+    if (code >= 400) return 'var(--client)';
+    if (code >= 300) return 'var(--redirect)';
+    return 'var(--ok)';
+  }
+
+  function statusBadge() {
+    var label = D.error ? 'FAILED' : (D.pending ? 'IN FLIGHT' : String(D.code));
+    var b = el('span', 'badge', label);
+    b.style.background = statusColor(D.code, D.error, D.pending);
+    return b;
+  }
+
+  function urlView() {
+    var wrap = el('div', 'url mono');
+    var u;
+    try { u = new URL(D.url); } catch (e) { wrap.textContent = D.url; return wrap; }
+    wrap.appendChild(el('span', null, u.protocol + '//'));
+    wrap.appendChild(el('span', 'host', u.host));
+    wrap.appendChild(el('span', null, u.pathname));
+    if (u.search) wrap.appendChild(el('span', 'query', u.search));
+    return wrap;
+  }
+
+  function queryRows() {
+    try {
+      var rows = [];
+      new URL(D.url).searchParams.forEach(function (v, k) { rows.push([k, v]); });
+      return rows;
+    } catch (e) { return []; }
+  }
+
+  function hero(withUrl) {
+    var c = card(withUrl ? 'Call' : 'Status', D.message || '');
+    var h = el('div', 'hero');
+    h.appendChild(statusBadge());
+    h.appendChild(el('span', 'method mono', D.method));
+    if (D.duration) h.appendChild(el('span', 'chip', D.duration));
+    if (D.prior) h.appendChild(el('span', 'chip warn', 'after ' + D.prior + ' · retried'));
+    c.content.appendChild(h);
+    if (withUrl) c.content.appendChild(urlView());
+    if (D.error) c.content.appendChild(el('div', 'errorbox mono', D.error));
+    return c;
+  }
+
+  function headersCard(headers) {
+    var c = card('Headers', headers.length + (headers.length === 1 ? ' header' : ' headers'));
+    if (!headers.length) c.content.appendChild(el('div', 'empty', 'No headers'));
+    else c.content.appendChild(kv(headers, true));
+  }
+
+  // ---------- JSON tree ----------
+  function primitive(v) {
+    if (v === null) return el('span', 'jz', 'null');
+    switch (typeof v) {
+      case 'string': return el('span', 'js', JSON.stringify(v));
+      case 'number': return el('span', 'jn', String(v));
+      case 'boolean': return el('span', 'jb', String(v));
+    }
+    return el('span', null, String(v));
+  }
+
+  var allNodes = [];
+
+  function node(key, value, depth, comma) {
+    var li = el('li');
+    var isObj = value !== null && typeof value === 'object';
+    var toggle = null;
+    if (isObj) { toggle = el('span', 'toggle click'); li.appendChild(toggle); }
+    if (typeof key === 'number') { li.appendChild(el('span', 'ji', key)); li.appendChild(el('span', 'p', ': ')); }
+    else if (key !== null) { li.appendChild(el('span', 'jk', JSON.stringify(key))); li.appendChild(el('span', 'p', ': ')); }
+
+    if (!isObj) {
+      li.appendChild(primitive(value));
+      if (comma) li.appendChild(el('span', 'p', ','));
+      return li;
+    }
+
+    var isArray = Array.isArray(value);
+    var keys = isArray ? value.map(function (_, i) { return i; }) : Object.keys(value);
+    var open = isArray ? '[' : '{', close = isArray ? ']' : '}';
+    if (!keys.length) {
+      li.removeChild(toggle);
+      li.appendChild(el('span', 'p', open + close + (comma ? ',' : '')));
+      return li;
+    }
+    var openSpan = el('span', 'p click', open);
+    var summary = el('span', 'summary click', keys.length + (isArray ? (keys.length === 1 ? ' item' : ' items') : (keys.length === 1 ? ' key' : ' keys')));
+    var ul = el('ul');
+    var closeSpan = el('span', 'p', close + (comma ? ',' : ''));
+    li.appendChild(openSpan); li.appendChild(summary); li.appendChild(ul); li.appendChild(closeSpan);
+
+    var built = false, expanded = false;
+    function set(on) {
+      if (on && !built) {
+        keys.forEach(function (k, i) { ul.appendChild(node(k, value[k], depth + 1, i < keys.length - 1)); });
+        built = true;
+      }
+      expanded = on;
+      ul.style.display = on ? '' : 'none';
+      summary.style.display = on ? 'none' : '';
+      toggle.textContent = on ? '▾' : '▸';
+    }
+    var flip = function () { set(!expanded); };
+    toggle.onclick = flip; openSpan.onclick = flip; summary.onclick = flip;
+    allNodes.push({ set: set, isOpen: function () { return expanded; }, depth: depth });
+    set(depth < 5 && keys.length <= 200);
+    return li;
+  }
+
+  function expandAll() {
+    // Expanding builds new nodes, so repeat until nothing is left closed.
+    for (var pass = 0; pass < 50; pass++) {
+      var closed = allNodes.filter(function (n) { return !n.isOpen(); });
+      if (!closed.length) return;
+      closed.forEach(function (n) { n.set(true); });
+    }
+  }
+
+  function collapseAll() {
+    allNodes.forEach(function (n) { if (n.depth > 0) n.set(false); });
+  }
+
+  // ---------- bodies ----------
+  function looksLikeForm(text, contentType) {
+    if (contentType && contentType.indexOf('x-www-form-urlencoded') >= 0) return true;
+    return /^[^=&\s{}\[\]"]+=[^&\s]*(&[^=&\s]+=[^&\s]*)*$/.test(text);
+  }
+
+  function decode(s) { try { return decodeURIComponent(s.replace(/\+/g, ' ')); } catch (e) { return s; } }
+
+  function bodyCard(body) {
+    var metaParts = [];
+    if (body.contentType) metaParts.push(body.contentType.split(';')[0]);
+    if (body.size) metaParts.push(body.size);
+    if (body.truncated) metaParts.push('truncated');
+    var c = card('Body', metaParts.join(' · '));
+
+    if (body.note) { c.content.appendChild(el('div', 'note', body.note)); return; }
+    var text = body.text;
+    if (text === null || text === undefined || text === '') { c.content.appendChild(el('div', 'empty', 'Empty body')); return; }
+
+    var parsed, isJson = false;
+    var t = text.trim();
+    if (t.charAt(0) === '{' || t.charAt(0) === '[') {
+      try { parsed = JSON.parse(t); isJson = true; } catch (e) { isJson = false; }
+    }
+    if (isJson) {
+      allNodes = [];
+      var tree = el('div', 'json');
+      var ul = el('ul');
+      ul.appendChild(node(null, parsed, 0, false));
+      tree.appendChild(ul);
+      var expand = el('button', 'btn', 'Expand all');
+      var collapse = el('button', 'btn', 'Collapse all');
+      expand.onclick = expandAll; collapse.onclick = collapseAll;
+      c.header.appendChild(expand); c.header.appendChild(collapse);
+      c.content.appendChild(tree);
+      return;
+    }
+    if (looksLikeForm(t, body.contentType)) {
+      var rows = t.split('&').map(function (pair) {
+        var i = pair.indexOf('=');
+        return i < 0 ? [decode(pair), ''] : [decode(pair.slice(0, i)), decode(pair.slice(i + 1))];
+      });
+      c.content.appendChild(kv(rows, true));
+      return;
+    }
+    if (body.truncated && (t.charAt(0) === '{' || t.charAt(0) === '[')) {
+      c.content.appendChild(el('div', 'note', 'Truncated JSON — shown as text.'));
+    }
+    c.content.appendChild(el('pre', null, text));
+  }
+
+  // ---------- tabs ----------
+  function overview() {
+    hero(true);
+    var rows = [
+      ['Screen', D.screen || '—'], ['Time', D.time],
+      ['Duration', D.duration || '…'], ['Request size', D.request.body.size || '—'],
+      ['Response size', D.response.body.size || '—'], ['Protocol', D.protocol || '—']
+    ];
+    card('Details').content.appendChild(kv(rows, false));
+    var q = queryRows();
+    if (q.length) card('Query parameters', q.length + ' params').content.appendChild(kv(q, true));
+  }
+
+  function request() {
+    var c = card('URL', D.method);
+    c.content.appendChild(urlView());
+    var q = queryRows();
+    if (q.length) card('Query parameters', q.length + ' params').content.appendChild(kv(q, true));
+    headersCard(D.request.headers);
+    bodyCard(D.request.body);
+  }
+
+  function response() {
+    hero(false);
+    if (D.pending) { card('Response').content.appendChild(el('div', 'empty', 'Waiting for the response…')); return; }
+    if (D.code === null) return;
+    headersCard(D.response.headers);
+    bodyCard(D.response.body);
+  }
+
+  window.NI = {
+    show: function (tab) {
+      root.innerHTML = '';
+      allNodes = [];
+      ({ overview: overview, request: request, response: response }[tab] || overview)();
+      window.scrollTo(0, 0);
+    }
+  };
+  window.NI.show(D.tab);
+})();
+</script>
+</body>
+</html>
