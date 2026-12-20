@@ -1,0 +1,37 @@
+[versions]
+# Toolchain: always the latest — it only builds this repository.
+agp = "9.3.1"
+kotlin = "2.4.10"
+mavenPublish = "0.37.0"
+
+# SDK levels. compileSdk/targetSdk only affect this build and the sample; minSdk is a floor for every
+# consumer, so it stays as low as the library needs.
+android-compile-sdk = "37"
+android-target-sdk = "37"
+android-min-sdk = "23"
+
+# What consumers are guaranteed to work with. These are floors pushed onto other people's apps:
+# raise them only on purpose (CHANGELOG + a minor/major version bump).
+#   okhttpCompile  — the library compiles against it (compileOnly), so it runs on OkHttp 4.x and 5.x.
+#   kotlinApi      — languageVersion/apiVersion of the published metadata.
+#   kotlinStdlib   — the stdlib version the AAR declares (coreLibrariesVersion).
+okhttpCompile = "4.12.0"
+kotlinApi = "2.2"
+kotlinStdlib = "2.2.21"
+
+# Tests and the sample (never published).
+okhttpLatest = "5.5.1"
+junit = "4.13.2"
+robolectric = "4.18.1"
+
+[libraries]
+okhttp-compile = { module = "com.squareup.okhttp3:okhttp", version.ref = "okhttpCompile" }
+okhttp-latest = { module = "com.squareup.okhttp3:okhttp", version.ref = "okhttpLatest" }
+junit = { module = "junit:junit", version.ref = "junit" }
+robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectric" }
+
+[plugins]
+android-application = { id = "com.android.application", version.ref = "agp" }
+android-library = { id = "com.android.library", version.ref = "agp" }
+kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
+maven-publish = { id = "com.vanniktech.maven.publish", version.ref = "mavenPublish" }
