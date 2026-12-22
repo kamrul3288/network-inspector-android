@@ -28,6 +28,21 @@ backend team.
 > **It records secrets.** Auth headers, tokens and full bodies are stored on the device in plain text.
 > Add the real artifact only to debug/dev builds, and use `network-inspector-no-op` for everything you ship.
 
+## Open the inspector
+
+<img src="docs/images/open.png" width="260" align="right" alt="Long-press menu of an app icon with the Network Inspector entry">
+
+Your app gets no new button or screen. Open the inspector in any of these ways:
+
+1. **Long-press your app's icon** in the launcher and tap **Network Inspector**. Drag that entry onto the home screen
+   to keep it as an icon of its own (Android 7.1+).
+2. **Tap the notification.** A silent "Network Inspector: 8 calls · 3 failed" appears once your app makes a call, if
+   the app may post notifications.
+3. **From your own code**, for example a debug menu: `NetworkInspector.open(context)`. On Android 6 and 7.0, which
+   have no launcher shortcuts, use this or the notification.
+
+<br clear="right">
+
 ## What you get
 
 - **List** — method, path, status colour, duration, size, host, and the screen (Fragment or Activity) that made
@@ -38,8 +53,6 @@ backend team.
 - **Share** — "Copy as cURL" to replay a call, "Copy as cURL (redacted)" and "Share (redacted)" with
   credentials masked, "Copy response body".
 - **Token refresh visibility** — a call OkHttp retried after a `401` shows the code it followed up on.
-- **Opening it** — long-press your app's launcher icon → *Network Inspector*, tap the silent summary
-  notification, or call `NetworkInspector.open(context)` from your own debug menu.
 
 ## Install
 
