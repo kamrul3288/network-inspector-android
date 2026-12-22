@@ -22,22 +22,21 @@ public class InspectorConfig private constructor(builder: Builder) {
 
     /**
      * Header names (case-insensitive) masked in Share and in "Copy as cURL (redacted)". Headers whose name contains
-     * one of [redactedBodyKeys] are masked too.
+     * one of [redactedKeys] are masked too.
      */
     public val redactedHeaders: Set<String> = builder.redactedHeaders.toSet()
 
     /**
      * Words that mask a value in Share and redacted cURL when its name contains one: JSON and form fields, URL
-     * query parameters and headers
-     * (case-insensitive): "token" masks accessToken and refresh_token.
+     * query parameters and headers. Case-insensitive: "token" masks accessToken and X-CSRF-Token.
      */
-    public val redactedBodyKeys: Set<String> = builder.redactedBodyKeys.toSet()
+    public val redactedKeys: Set<String> = builder.redactedKeys.toSet()
 
     public class Builder {
         internal var maxBodyBytes: Long = 256L * 1024
         internal var maxTransactions: Int = 500
         internal val redactedHeaders: MutableSet<String> = DEFAULT_HEADERS.toMutableSet()
-        internal val redactedBodyKeys: MutableSet<String> = DEFAULT_BODY_KEYS.toMutableSet()
+        internal val redactedKeys: MutableSet<String> = DEFAULT_KEYS.toMutableSet()
 
         public fun maxBodyBytes(bytes: Long): Builder = apply {
             require(bytes > 0) { "maxBodyBytes must be positive" }
@@ -53,12 +52,12 @@ public class InspectorConfig private constructor(builder: Builder) {
         public fun redactHeaders(vararg names: String): Builder = apply { redactedHeaders += names }
 
         /** Adds words to mask in field, query-parameter and header names (the defaults stay: password, token, secret, …). */
-        public fun redactBodyKeys(vararg words: String): Builder = apply { redactedBodyKeys += words }
+        public fun redactKeys(vararg words: String): Builder = apply { redactedKeys += words }
 
         /** Removes every default and added redaction rule. */
         public fun clearRedactions(): Builder = apply {
             redactedHeaders.clear()
-            redactedBodyKeys.clear()
+            redactedKeys.clear()
         }
 
         public fun build(): InspectorConfig = InspectorConfig(this)
@@ -69,7 +68,7 @@ public class InspectorConfig private constructor(builder: Builder) {
         private val DEFAULT_HEADERS = setOf(
             "Authorization", "Proxy-Authorization", "Cookie", "Set-Cookie", "X-Api-Key", "X-Auth-Token",
         )
-        private val DEFAULT_BODY_KEYS = setOf("password", "passwd", "token", "secret", "api-key", "api_key", "apikey")
+        private val DEFAULT_KEYS = setOf("password", "passwd", "token", "secret", "api-key", "api_key", "apikey")
 
         @JvmField
         public val DEFAULT: InspectorConfig = Builder().build()

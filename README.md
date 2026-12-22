@@ -143,7 +143,7 @@ val config = InspectorConfig.Builder()
     .maxBodyBytes(512 * 1024)        // stored per body; default 256 KB
     .maxTransactions(1_000)          // kept per session; default 500
     .redactHeaders("X-Session-Id")   // added to Authorization, Cookie, Set-Cookie, X-Api-Key, …
-    .redactBodyKeys("pin")           // any field, query parameter or header whose name contains it; adds to password, token, secret, api-key
+    .redactKeys("pin")               // any field, query parameter or header whose name contains it; adds to password, token, secret, api-key
     .build()
 
 NetworkInspector.interceptor(context, config)

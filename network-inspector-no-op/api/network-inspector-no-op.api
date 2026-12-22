@@ -4,7 +4,7 @@ public final class io.github.kamrul3288.networkinspector.InspectorConfig {
   public final long getMaxBodyBytes();
   public final int getMaxTransactions();
   public final java.util.Set<java.lang.String> getRedactedHeaders();
-  public final java.util.Set<java.lang.String> getRedactedBodyKeys();
+  public final java.util.Set<java.lang.String> getRedactedKeys();
   public io.github.kamrul3288.networkinspector.InspectorConfig(io.github.kamrul3288.networkinspector.InspectorConfig$Builder, kotlin.jvm.internal.DefaultConstructorMarker);
 }
 public final class io.github.kamrul3288.networkinspector.InspectorConfig$Builder {
@@ -12,7 +12,7 @@ public final class io.github.kamrul3288.networkinspector.InspectorConfig$Builder
   public final io.github.kamrul3288.networkinspector.InspectorConfig$Builder maxBodyBytes(long);
   public final io.github.kamrul3288.networkinspector.InspectorConfig$Builder maxTransactions(int);
   public final io.github.kamrul3288.networkinspector.InspectorConfig$Builder redactHeaders(java.lang.String...);
-  public final io.github.kamrul3288.networkinspector.InspectorConfig$Builder redactBodyKeys(java.lang.String...);
+  public final io.github.kamrul3288.networkinspector.InspectorConfig$Builder redactKeys(java.lang.String...);
   public final io.github.kamrul3288.networkinspector.InspectorConfig$Builder clearRedactions();
   public final io.github.kamrul3288.networkinspector.InspectorConfig build();
 }

@@ -30,7 +30,7 @@ class RedactorTest {
 
     @Test
     fun `header names match case-insensitively and custom rules add to the defaults`() {
-        val custom = Redactor.from(InspectorConfig.Builder().redactHeaders("X-Session").redactBodyKeys("pin").build())
+        val custom = Redactor.from(InspectorConfig.Builder().redactHeaders("X-Session").redactKeys("pin").build())
         assertEquals(
             listOf("authorization" to Redactor.MASK, "x-session" to Redactor.MASK),
             custom.headers(listOf("authorization" to "a", "x-session" to "b")),

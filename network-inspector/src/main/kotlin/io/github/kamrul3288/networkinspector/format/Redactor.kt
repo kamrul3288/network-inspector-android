@@ -64,6 +64,6 @@ internal class Redactor(headers: Set<String>, words: Set<String>) {
         private val USER_INFO = Regex("^([a-zA-Z][a-zA-Z0-9+.-]*://)[^/@]*@")
 
         fun from(config: InspectorConfig) =
-            Redactor(config.redactedHeaders, config.redactedBodyKeys)
+            Redactor(config.redactedHeaders, config.redactedKeys)
     }
 }
