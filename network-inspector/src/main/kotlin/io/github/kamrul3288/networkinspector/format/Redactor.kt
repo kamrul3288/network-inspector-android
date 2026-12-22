@@ -14,20 +14,24 @@ internal class Redactor(headers: Set<String>, words: Set<String>) {
     private val headers = headers.map { it.lowercase() }.toSet()
     private val words = words.map { it.lowercase() }
     private val jsonField: Regex?
+    private val escapedJsonField: Regex?
     private val formField: Regex?
 
     init {
         if (words.isEmpty()) {
             jsonField = null
+            escapedJsonField = null
             formField = null
         } else {
-            val name = "[^\"&=?#]*(?:${words.joinToString("|") { Regex.escape(it) }})[^\"&=?#]*"
+            val name = "[^\"\\\\&=?#]*(?:${words.joinToString("|") { Regex.escape(it) }})[^\"\\\\&=?#]*"
             // Possessive quantifiers: a value of any length must not overflow the stack. A stored body can be cut
             // off inside a value, so a string may also end at the end of the text.
             val string = "\"[^\"\\\\]*+(?:\\\\.[^\"\\\\]*+)*+(?:\"|\\\\?$)"
             val number = "-?[0-9][0-9.eE+-]*+"
             val flatArray = "\\[[^\\[\\]{}]*+(?:]|$)"
             jsonField = Regex("(\"(?i:$name)\"\\s*:\\s*)(?:$string|$number|$flatArray)")
+            // JSON sent as a string inside JSON: {"log":"{\"token\":\"…\"}"}
+            escapedJsonField = Regex("(\\\\+\"(?i:$name)\\\\+\"\\s*:\\s*)(?:\\\\+\"[^\"\\\\]*+(?:\\\\+\"|\\\\*$)|$number)")
             formField = Regex("(^|&)((?i:$name))=[^&#]*")
         }
     }
@@ -42,7 +46,8 @@ internal class Redactor(headers: Set<String>, words: Set<String>) {
         if (body.isNullOrEmpty()) return body
         val trimmed = body.trimStart()
         return if (trimmed.startsWith("{") || trimmed.startsWith("[")) {
-            jsonField?.replace(body) { "${it.groupValues[1]}\"$MASK\"" } ?: body
+            val masked = jsonField?.replace(body) { "${it.groupValues[1]}\"$MASK\"" } ?: body
+            escapedJsonField?.replace(masked) { "${it.groupValues[1]}\\\"$MASK\\\"" } ?: masked
         } else {
             form(body)
         }

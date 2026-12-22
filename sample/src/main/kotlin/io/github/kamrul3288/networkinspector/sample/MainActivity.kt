@@ -31,6 +31,9 @@ class MainActivity : Activity() {
             .build()
     }
 
+    /** Another httpbin-like server: adb shell am start -n <package>/.MainActivity --es base http://10.0.2.2:8080 */
+    private val base by lazy { intent.getStringExtra("base") ?: "https://httpbin.org" }
+
     private lateinit var log: TextView
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -50,14 +53,14 @@ class MainActivity : Activity() {
 
         button("Open Network Inspector") { NetworkInspector.open(this) }
         button("Fire every sample call") { all() }
-        button("GET JSON") { get("https://httpbin.org/json") }
+        button("GET JSON") { get("$base/json") }
         button("POST JSON (with password)") { postJson() }
         button("POST form (refresh token)") { postForm() }
-        button("404 Not Found") { get("https://httpbin.org/status/404") }
-        button("500 Server Error") { get("https://httpbin.org/status/500") }
-        button("gzip response") { get("https://httpbin.org/gzip") }
-        button("Image (binary)") { get("https://httpbin.org/image/png") }
-        button("Slow (2 s)") { get("https://httpbin.org/delay/2") }
+        button("404 Not Found") { get("$base/status/404") }
+        button("500 Server Error") { get("$base/status/500") }
+        button("gzip response") { get("$base/gzip") }
+        button("Image (binary)") { get("$base/image/png") }
+        button("Slow (2 s)") { get("$base/delay/2") }
         button("Unknown host (fails)") { get("https://does-not-exist.invalid/") }
 
         log = TextView(this).apply { setPadding(0, 24, 0, 0) }
@@ -66,14 +69,14 @@ class MainActivity : Activity() {
     }
 
     private fun all() {
-        get("https://httpbin.org/json")
+        get("$base/json")
         postJson()
         postForm()
-        get("https://httpbin.org/status/404")
-        get("https://httpbin.org/status/500")
-        get("https://httpbin.org/gzip")
-        get("https://httpbin.org/image/png")
-        get("https://httpbin.org/get?page=1&status=open")
+        get("$base/status/404")
+        get("$base/status/500")
+        get("$base/gzip")
+        get("$base/image/png")
+        get("$base/get?page=1&status=open")
         get("https://does-not-exist.invalid/")
     }
 
@@ -81,7 +84,7 @@ class MainActivity : Activity() {
 
     private fun postJson() = enqueue(
         Request.Builder()
-            .url("https://httpbin.org/post")
+            .url("$base/post")
             .post(
                 """{"phone":"01700000000","password":"hunter2","trip":{"from":"ঢাকা","to":"চট্টগ্রাম","seats":[1,2]}}"""
                     .toRequestBody("application/json; charset=utf-8".toMediaType()),
@@ -91,7 +94,7 @@ class MainActivity : Activity() {
 
     private fun postForm() = enqueue(
         Request.Builder()
-            .url("https://httpbin.org/post")
+            .url("$base/post")
             .post(FormBody.Builder().add("refreshToken", "abc.def.ghi").add("lang", "bn").build())
             .build(),
     )

@@ -73,4 +73,12 @@ class RedactorTest {
         val long = "a\\\"".repeat(100_000)
         assertEquals("""{"token":"<redacted>","z":1}""", redactor.body("{\"token\":\"$long\",\"z\":1}"))
     }
+
+    @Test
+    fun `masks json carried inside a string`() {
+        assertEquals(
+            """{"log":"{\"password\":\"<redacted>\",\"pinToken\": \"<redacted>\",\"ok\":\"yes\"}","n":1}""",
+            redactor.body("""{"log":"{\"password\":\"hunter2\",\"pinToken\": 1234,\"ok\":\"yes\"}","n":1}"""),
+        )
+    }
 }

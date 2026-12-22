@@ -30,12 +30,14 @@
   #tabs button.on { color: #fff; border-bottom-color: #fff; }
   #root { padding: 0 12px; }
   .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 12px; overflow: hidden; }
-  .card > header { display: flex; align-items: center; gap: 8px; padding: 9px 12px; border-bottom: 1px solid var(--divider); background: var(--header); }
+  .card > header > * + * { margin-left: 8px; }
+  .card > header { display: flex; align-items: center; padding: 9px 12px; border-bottom: 1px solid var(--divider); background: var(--header); }
   .card > header .title { font-size: 11.5px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--primary); }
   .card > header .meta { flex: 1; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .card > .content { padding: 10px 12px; overflow-x: auto; }
   button.btn { font: 600 11.5px Roboto, sans-serif; color: var(--primary); background: var(--card); border: 1px solid var(--border); border-radius: 6px; padding: 4px 8px; }
-  .hero { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+  .hero { display: flex; align-items: center; flex-wrap: wrap; margin-bottom: 4px; }
+  .hero > * { margin: 0 8px 4px 0; }
   .badge { display: inline-block; padding: 3px 10px; border-radius: 999px; color: #fff; font-weight: 700; font-size: 13px; }
   .method { font-weight: 700; color: var(--primary); }
   .chip { display: inline-block; padding: 2px 8px; border-radius: 999px; background: var(--chip); color: var(--muted); font-size: 12px; }
@@ -75,6 +77,18 @@
 <script>
 (function () {
   var D = window.NI_DATA;
+
+  // WebViews older than Chrome 49 (Android 6-7 devices without Play Store updates) do not know CSS variables and
+  // would drop every colour. Write the light values into the stylesheet for them.
+  var palette = null;
+  if (!(window.CSS && CSS.supports && CSS.supports('color', 'var(--x)'))) {
+    palette = {};
+    var sheet = document.querySelector('style');
+    var css = sheet.textContent;
+    css.slice(css.indexOf('{') + 1, css.indexOf('}')).replace(/--([\w-]+):\s*([^;]+);/g, function (_, name, value) { palette[name] = value; });
+    sheet.textContent = css.replace(/var\(--([\w-]+)\)/g, function (_, name) { return palette[name]; });
+  }
+  function color(name) { return palette ? palette[name] : 'var(--' + name + ')'; }
   var root = document.getElementById('root');
 
   function el(tag, cls, text) {
@@ -108,12 +122,12 @@
   }
 
   function statusColor(code, error, pending) {
-    if (error) return 'var(--error)';
-    if (pending || code === null) return 'var(--pending)';
-    if (code >= 500) return 'var(--error)';
-    if (code >= 400) return 'var(--client)';
-    if (code >= 300) return 'var(--redirect)';
-    return 'var(--ok)';
+    if (error) return color('error');
+    if (pending || code === null) return color('pending');
+    if (code >= 500) return color('error');
+    if (code >= 400) return color('client');
+    if (code >= 300) return color('redirect');
+    return color('ok');
   }
 
   function statusBadge() {
@@ -135,11 +149,9 @@
   }
 
   function queryRows() {
-    try {
-      var rows = [];
-      new URL(D.url).searchParams.forEach(function (v, k) { rows.push([k, v]); });
-      return rows;
-    } catch (e) { return []; }
+    var start = D.url.indexOf('?');
+    if (start < 0) return [];
+    return formRows(D.url.slice(start + 1).split('#')[0]);
   }
 
   function hero(withUrl) {
@@ -241,6 +253,13 @@
 
   function decode(s) { try { return decodeURIComponent(s.replace(/\+/g, ' ')); } catch (e) { return s; } }
 
+  function formRows(text) {
+    return text.split('&').filter(function (pair) { return pair; }).map(function (pair) {
+      var i = pair.indexOf('=');
+      return i < 0 ? [decode(pair), ''] : [decode(pair.slice(0, i)), decode(pair.slice(i + 1))];
+    });
+  }
+
   function bodyCard(body) {
     var metaParts = [];
     if (body.contentType) metaParts.push(body.contentType.split(';')[0]);
@@ -271,11 +290,7 @@
       return;
     }
     if (looksLikeForm(t, body.contentType)) {
-      var rows = t.split('&').map(function (pair) {
-        var i = pair.indexOf('=');
-        return i < 0 ? [decode(pair), ''] : [decode(pair.slice(0, i)), decode(pair.slice(i + 1))];
-      });
-      c.content.appendChild(kv(rows, true));
+      c.content.appendChild(kv(formRows(t), true));
       return;
     }
     if (body.truncated && (t.charAt(0) === '{' || t.charAt(0) === '[')) {

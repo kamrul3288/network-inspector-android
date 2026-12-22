@@ -22,7 +22,8 @@ import org.robolectric.annotation.Config
 
 /**
  * Opens the real screens on the oldest Android that Robolectric still runs and on versions where the APIs they use
- * changed. Android 6 (API 23) has to be checked on an emulator.
+ * changed. Android 6 (API 23) has to be checked on an emulator: the sample takes
+ * `--es base http://10.0.2.2:<port>` to call a local server.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [25, 28, 30, 34])

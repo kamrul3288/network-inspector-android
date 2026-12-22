@@ -13,7 +13,7 @@ backend team.
 | | |
 |---|---|
 | Artifacts | `io.github.kamrul3288:network-inspector` · `io.github.kamrul3288:network-inspector-no-op` |
-| Android | minSdk 23. Tested on Android 7.1 and newer; Android 6 should work but is untested. |
+| Android | minSdk 23. Checked on Android 6 (with its original 2015 WebView) and Android 17. |
 | OkHttp | 4.12+ and 5.x (your app's own OkHttp is used) |
 | Kotlin (if your app uses Kotlin) | 2.2 or newer. Java apps work too. |
 
