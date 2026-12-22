@@ -35,8 +35,27 @@ backend team.
 
 ## Install
 
-Add `mavenCentral()` to your repositories (most projects already have it), then pick the setup that matches
-your app. Replace `<version>` with the latest release.
+> **Status: snapshots only.** There is no final release yet. Use `0.1.0-SNAPSHOT` as `<version>` below and add
+> the snapshot repository:
+>
+> ```kotlin
+> // settings.gradle.kts
+> dependencyResolutionManagement {
+>     repositories {
+>         google()
+>         mavenCentral()
+>         maven("https://central.sonatype.com/repository/maven-snapshots/") {
+>             mavenContent { snapshotsOnly() }
+>             content { includeGroup("io.github.kamrul3288") }
+>         }
+>     }
+> }
+> ```
+>
+> A snapshot can change at any time under the same version. Gradle re-checks it once a day; run with
+> `--refresh-dependencies` to get the newest one now.
+
+Pick the setup that matches your app.
 
 ### 1. App with build flavors (e.g. `dev` / `prod`)
 

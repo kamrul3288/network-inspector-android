@@ -7,7 +7,7 @@ OkHttp API) is always called out.
 
 ## [Unreleased]
 
-## [0.1.0] — first release
+First version, available as `0.1.0-SNAPSHOT`.
 
 ### Added
 - `NetworkInspector.interceptor(context[, config])`: an OkHttp application interceptor that records each call.

@@ -15,6 +15,13 @@ Artifacts go to Maven Central through the Sonatype Central Portal, using
    `MAVEN_CENTRAL_USERNAME`, `MAVEN_CENTRAL_PASSWORD`, `SIGNING_KEY` (ASCII-armored private key),
    `SIGNING_KEY_ID`, `SIGNING_KEY_PASSWORD`.
 
+## Snapshots
+
+While `VERSION_NAME` ends in `-SNAPSHOT`, `./gradlew publishToMavenCentral --no-configuration-cache` publishes both
+artifacts to `https://central.sonatype.com/repository/maven-snapshots/`. Run it from a commit that is pushed and
+green in CI. Snapshots can be replaced by publishing again, are not searchable on Maven Central, and are removed by
+Sonatype after about 90 days. Snapshots must be enabled for the namespace in the Central Portal.
+
 ## Each release
 
 1. Set `VERSION_NAME` in `gradle.properties` (no `-SNAPSHOT`) and move the *Unreleased* notes in
