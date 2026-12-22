@@ -22,7 +22,7 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v6
       - name: Lint, API check, unit tests (OkHttp ${{ matrix.okhttp }})
         run: ./gradlew check -PokhttpTestVersion=${{ matrix.okhttp }}
       - name: Sample builds (debug, release with no-op, shrunk QA with the real inspector)
