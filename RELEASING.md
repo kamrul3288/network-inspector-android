@@ -27,9 +27,11 @@ Sonatype after about 90 days. Snapshots must be enabled for the namespace in the
 1. Set `VERSION_NAME` in `gradle.properties` (no `-SNAPSHOT`) and move the *Unreleased* notes in
    `CHANGELOG.md` under the new version.
 2. `./gradlew check` and `./gradlew :network-inspector:testDebugUnitTest -PokhttpTestVersion=5.5.1`.
-3. Commit, then tag and push: `git tag v<version> && git push origin v<version>`.
-4. The *Release* workflow verifies the tag matches `VERSION_NAME`, runs the checks and publishes both
-   artifacts. Maven Central releases are permanent — a published version can never be changed or removed.
-5. Bump `VERSION_NAME` to the next `-SNAPSHOT`.
+3. Commit, push, and wait for CI to pass on that commit.
+4. `./gradlew publishAndReleaseToMavenCentral --no-configuration-cache`. Maven Central releases are permanent: a
+   published version can never be changed or removed, only followed by a new one.
+5. Tag it: `git tag v<version> && git push origin v<version>`.
+6. Bump `VERSION_NAME` to the next `-SNAPSHOT`.
 
-Manual alternative to step 3–4: `./gradlew publishAndReleaseToMavenCentral --no-configuration-cache`.
+Instead of step 4, the *Release* workflow can publish from GitHub: tag first, then run it by hand on that tag. It
+needs the repository secrets above.

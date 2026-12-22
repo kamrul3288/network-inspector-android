@@ -7,14 +7,17 @@ OkHttp API) is always called out.
 
 ## [Unreleased]
 
-First version, available as `0.1.0-SNAPSHOT`.
+## [0.1.0] - 2026-12-22
+
+First release.
 
 ### Added
 - `NetworkInspector.interceptor(context[, config])`: an OkHttp application interceptor that records each call.
 - `NetworkInspector.open(context)`, a launcher shortcut and a silent summary notification to open the inspector.
 - List screen with search, failed-only filter and clear; detail screen with Overview / Request / Response tabs,
   headers tables, collapsible JSON tree, form tables, dark mode.
-- Copy as cURL (plain and redacted), Share (redacted), Copy response body.
+- Copy as cURL (plain and redacted), Share (redacted), Copy response body. Headers, fields and query parameters named
+  like a token, secret, password or API key are masked by default.
 - `InspectorConfig`: body size limit, session size limit, redaction rules for headers, body fields and URL query
   parameters.
 - Screen name per call (AndroidX Fragment when present, otherwise the Activity).

@@ -1,8 +1,9 @@
 name: Release
 
+# Started by hand (Actions > Release > Run workflow, choosing the v<version> tag) once the repository secrets listed in
+# RELEASING.md exist. Pushing a tag alone publishes nothing.
 on:
-  push:
-    tags: ["v*"]
+  workflow_dispatch:
 
 permissions:
   contents: write
