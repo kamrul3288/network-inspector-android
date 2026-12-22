@@ -18,6 +18,9 @@ backend team.
 </p>
 <p align="center"><em>Every call · the request · the response · dark mode (demo data)</em></p>
 
+**Read the story:** [See Every API Call Your Android App Makes, Right on the Phone](https://medium.com/@kamrulhasan3288/see-every-api-call-your-android-app-makes-right-on-the-phone-98728d4d3a09)
+(Medium, 4 min), on why it exists and what building it taught me.
+
 | | |
 |---|---|
 | Artifacts | `io.github.kamrul3288:network-inspector` · `io.github.kamrul3288:network-inspector-no-op` |
