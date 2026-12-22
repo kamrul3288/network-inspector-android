@@ -6,7 +6,7 @@ import io.github.kamrul3288.networkinspector.data.HttpTransaction
 internal object CurlBuilder {
 
     fun build(transaction: HttpTransaction, redactor: Redactor? = null): String {
-        val lines = mutableListOf("curl -X ${transaction.method} ${quote(transaction.url)}")
+        val lines = mutableListOf("curl -X ${transaction.method} ${quote(redactor?.url(transaction.url) ?: transaction.url)}")
 
         var headers = HeaderCodec.decode(transaction.requestHeaders)
         if (redactor != null) headers = redactor.headers(headers)

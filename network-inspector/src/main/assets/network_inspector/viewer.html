@@ -310,8 +310,8 @@
     hero(false);
     if (D.pending) { card('Response').content.appendChild(el('div', 'empty', 'Waiting for the response…')); return; }
     if (D.code === null) return;
+    bodyCard(D.response.body); // first: servers often send 20+ headers
     headersCard(D.response.headers);
-    bodyCard(D.response.body);
   }
 
   var current = D.tab || 'overview';

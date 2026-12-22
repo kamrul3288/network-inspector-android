@@ -15,7 +15,8 @@ First version, available as `0.1.0-SNAPSHOT`.
 - List screen with search, failed-only filter and clear; detail screen with Overview / Request / Response tabs,
   headers tables, collapsible JSON tree, form tables, dark mode.
 - Copy as cURL (plain and redacted), Share (redacted), Copy response body.
-- `InspectorConfig`: body size limit, session size limit, header and body-field redaction rules.
+- `InspectorConfig`: body size limit, session size limit, redaction rules for headers, body fields and URL query
+  parameters.
 - Screen name per call (AndroidX Fragment when present, otherwise the Activity).
 - `network-inspector-no-op` with the same public API.
 

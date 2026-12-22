@@ -5,9 +5,11 @@
 
     <application>
 
-        <!-- Own task per host app (affinity uses its applicationId), so the app's back stack is untouched. -->
+        <!-- Own task per host app (affinity uses its applicationId), so the app's back stack is untouched.
+             Rotation is handled in place: it keeps the search text, the open tab and the folded JSON. -->
         <activity
             android:name=".ui.TransactionListActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden"
             android:exported="false"
             android:label="@string/ni_title"
             android:launchMode="singleTask"
@@ -16,6 +18,7 @@
 
         <activity
             android:name=".ui.TransactionDetailActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden"
             android:exported="false"
             android:label="@string/ni_title"
             android:taskAffinity="${applicationId}.networkinspector"

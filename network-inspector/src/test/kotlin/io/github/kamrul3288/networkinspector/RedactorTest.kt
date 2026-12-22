@@ -44,4 +44,33 @@ class RedactorTest {
         assertEquals(listOf("Authorization" to "Bearer a"), none.headers(listOf("Authorization" to "Bearer a")))
         assertEquals("{\"token\":\"t\"}", none.body("{\"token\":\"t\"}"))
     }
+
+    @Test
+    fun `masks headers whose name contains a secret word`() {
+        val names = listOf("token", "jatriToken", "X-CSRF-Token", "client-secret", "apikey", "X-Goog-Api-Key")
+        assertEquals(names.map { it to Redactor.MASK }, redactor.headers(names.map { it to "s3cr3t" }))
+        assertEquals(listOf("ETag" to "abc", "Content-Type" to "a/b"), redactor.headers(listOf("ETag" to "abc", "Content-Type" to "a/b")))
+    }
+
+    @Test
+    fun `masks query parameters and user info in urls`() {
+        assertEquals("https://x.test/p?deviceToken=<redacted>&page=2#top", redactor.url("https://x.test/p?deviceToken=abc%3D&page=2#top"))
+        assertEquals("https://<redacted>@x.test/p", redactor.url("https://me:pw@x.test/p"))
+        assertEquals("https://x.test/token/list", redactor.url("https://x.test/token/list"))
+        assertEquals(listOf("Location" to "/cb?access_token=<redacted>"), redactor.headers(listOf("Location" to "/cb?access_token=abc")))
+    }
+
+    @Test
+    fun `masks numbers, flat arrays and values cut off by truncation`() {
+        assertEquals("""{"secretPin":"<redacted>","n":12}""", redactor.body("""{"secretPin":-1234.5,"n":12}"""))
+        assertEquals("""{"tokens":"<redacted>","ok":[1]}""", redactor.body("""{"tokens":["a","b"],"ok":[1]}"""))
+        assertEquals("""{"a":1,"accessToken":"<redacted>"""" , redactor.body("""{"a":1,"accessToken":"eyJhbGciOi"""))
+        assertEquals("""{"token":null,"tokenData":{"password":"<redacted>"}}""", redactor.body("""{"token":null,"tokenData":{"password":"x"}}"""))
+    }
+
+    @Test
+    fun `a very long secret does not overflow the stack`() {
+        val long = "a\\\"".repeat(100_000)
+        assertEquals("""{"token":"<redacted>","z":1}""", redactor.body("{\"token\":\"$long\",\"z\":1}"))
+    }
 }

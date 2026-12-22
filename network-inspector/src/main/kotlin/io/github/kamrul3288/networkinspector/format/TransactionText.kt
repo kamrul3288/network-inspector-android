@@ -15,8 +15,16 @@ internal object TransactionText {
         else -> listOfNotNull(t.responseCode.toString(), t.responseMessage?.takeIf { it.isNotBlank() }).joinToString(" ")
     }
 
-    fun overview(t: HttpTransaction): String = buildString {
-        row("URL", t.url)
+    /** "GET …/get-profile": the end of the path says which call this is. The full URL is in Overview. */
+    fun title(t: HttpTransaction): String {
+        val segments = t.path.substringBefore('?').split('/').filter { it.isNotEmpty() }
+        return if (segments.size < 2) "${t.method} ${t.path.substringBefore('?')}" else "${t.method} …/${segments.last()}"
+    }
+
+    fun shareSubject(t: HttpTransaction, redactor: Redactor): String = "${t.method} ${redactor.url(t.path)} — ${status(t)}"
+
+    fun overview(t: HttpTransaction, redactor: Redactor? = null): String = buildString {
+        row("URL", redactor?.url(t.url) ?: t.url)
         row("Method", t.method)
         row("Status", status(t))
         t.priorResponseCode?.let { row("Follow-up", "after a $it (e.g. token refreshed and retried)") }
@@ -39,8 +47,8 @@ internal object TransactionText {
 
     /** Plain-text report for Slack/Jira. Credentials are always redacted here. */
     fun shareReport(t: HttpTransaction, redactor: Redactor): String = buildString {
-        appendLine("${t.method} ${t.url}")
-        appendLine(overview(t))
+        appendLine("${t.method} ${redactor.url(t.url)}")
+        appendLine(overview(t, redactor))
         appendLine()
         appendLine("──── REQUEST ────")
         appendLine(request(t, redactor))

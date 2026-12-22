@@ -83,7 +83,7 @@ internal class TransactionDetailActivity : Activity() {
             web.loadDataWithBaseURL(null, "<p style='font-family:sans-serif;color:#66727F;padding:16px'>$message</p>", "text/html", "utf-8", null)
             return
         }
-        toolbar.title = "${transaction.method} ${transaction.path}"
+        toolbar.title = TransactionText.title(transaction)
         toolbar.subtitle = TransactionText.status(transaction)
         if (previous != null && pageReady) {
             // Same call, new state: re-render in place, keeping the open tab and scroll position.
@@ -145,7 +145,7 @@ internal class TransactionDetailActivity : Activity() {
     private fun share(transaction: HttpTransaction, redactor: Redactor): Boolean {
         val send = Intent(Intent.ACTION_SEND)
             .setType("text/plain")
-            .putExtra(Intent.EXTRA_SUBJECT, "${transaction.method} ${transaction.path} — ${TransactionText.status(transaction)}")
+            .putExtra(Intent.EXTRA_SUBJECT, TransactionText.shareSubject(transaction, redactor))
             .putExtra(Intent.EXTRA_TEXT, TransactionText.shareReport(transaction, redactor))
         startActivity(Intent.createChooser(send, getString(R.string.ni_share)))
         return true

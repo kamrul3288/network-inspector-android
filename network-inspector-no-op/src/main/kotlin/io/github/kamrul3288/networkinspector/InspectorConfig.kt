@@ -20,11 +20,15 @@ public class InspectorConfig private constructor(builder: Builder) {
     /** Older calls are dropped once more than this many are recorded. */
     public val maxTransactions: Int = builder.maxTransactions
 
-    /** Header names (case-insensitive) masked in Share and in "Copy as cURL (redacted)". */
+    /**
+     * Header names (case-insensitive) masked in Share and in "Copy as cURL (redacted)". Headers whose name contains
+     * one of [redactedBodyKeys] are masked too.
+     */
     public val redactedHeaders: Set<String> = builder.redactedHeaders.toSet()
 
     /**
-     * Words that mask a JSON or form field in Share and redacted cURL when the field's name contains one
+     * Words that mask a value in Share and redacted cURL when its name contains one: JSON and form fields, URL
+     * query parameters and headers
      * (case-insensitive): "token" masks accessToken and refresh_token.
      */
     public val redactedBodyKeys: Set<String> = builder.redactedBodyKeys.toSet()
@@ -48,10 +52,10 @@ public class InspectorConfig private constructor(builder: Builder) {
         /** Adds header names to mask (the defaults stay: Authorization, Cookie, Set-Cookie, …). */
         public fun redactHeaders(vararg names: String): Builder = apply { redactedHeaders += names }
 
-        /** Adds body-field words to mask (the defaults stay: password, token, secret, …). */
+        /** Adds words to mask in field, query-parameter and header names (the defaults stay: password, token, secret, …). */
         public fun redactBodyKeys(vararg words: String): Builder = apply { redactedBodyKeys += words }
 
-        /** Removes every default and added redaction rule, for headers and bodies. */
+        /** Removes every default and added redaction rule. */
         public fun clearRedactions(): Builder = apply {
             redactedHeaders.clear()
             redactedBodyKeys.clear()
@@ -65,7 +69,7 @@ public class InspectorConfig private constructor(builder: Builder) {
         private val DEFAULT_HEADERS = setOf(
             "Authorization", "Proxy-Authorization", "Cookie", "Set-Cookie", "X-Api-Key", "X-Auth-Token",
         )
-        private val DEFAULT_BODY_KEYS = setOf("password", "passwd", "token", "secret")
+        private val DEFAULT_BODY_KEYS = setOf("password", "passwd", "token", "secret", "api-key", "api_key", "apikey")
 
         @JvmField
         public val DEFAULT: InspectorConfig = Builder().build()
