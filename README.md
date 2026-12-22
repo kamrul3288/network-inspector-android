@@ -10,6 +10,14 @@ backend team.
 - **Stays out of your build**: no AndroidX, Room, Material or coroutines dependency — only the Kotlin stdlib.
 - **Out of your release**: a `network-inspector-no-op` artifact with the same API for the builds you ship.
 
+<p align="center">
+  <img src="docs/images/list.png" width="24%" alt="List of recorded calls with status, path, duration, size and screen">
+  <img src="docs/images/request.png" width="24%" alt="Request tab: URL, query parameters, headers and JSON body">
+  <img src="docs/images/response.png" width="24%" alt="Response tab: status and a colour-coded, collapsible JSON tree">
+  <img src="docs/images/dark.png" width="24%" alt="The same response in dark mode">
+</p>
+<p align="center"><em>Every call · the request · the response · dark mode (demo data)</em></p>
+
 | | |
 |---|---|
 | Artifacts | `io.github.kamrul3288:network-inspector` · `io.github.kamrul3288:network-inspector-no-op` |
